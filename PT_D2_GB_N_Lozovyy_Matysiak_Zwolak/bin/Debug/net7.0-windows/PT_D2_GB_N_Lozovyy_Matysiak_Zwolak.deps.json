@@ -1,0 +1,23 @@
+{
+  "runtimeTarget": {
+    "name": ".NETCoreApp,Version=v7.0",
+    "signature": ""
+  },
+  "compilationOptions": {},
+  "targets": {
+    ".NETCoreApp,Version=v7.0": {
+      "PT_D2_GB_N_Lozovyy_Matysiak_Zwolak/1.0.0": {
+        "runtime": {
+          "PT_D2_GB_N_Lozovyy_Matysiak_Zwolak.dll": {}
+        }
+      }
+    }
+  },
+  "libraries": {
+    "PT_D2_GB_N_Lozovyy_Matysiak_Zwolak/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    }
+  }
+}

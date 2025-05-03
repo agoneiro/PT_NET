@@ -1,0 +1,34 @@
+﻿<Window x:Class="PT_D2_GB_N_Lozovyy_Matysiak_Zwolak.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:PT_D2_GB_N_Lozovyy_Matysiak_Zwolak"
+        mc:Ignorable="d"
+        Title="MainWindow" Height="450" Width="800">
+    <DockPanel>
+        <!-- Menu u góry -->
+        <Menu DockPanel.Dock="Top">
+            <MenuItem Header="Application">
+                <MenuItem Name="generate_data" Header="Generate data" Click="generate_data_Click"/>
+                <MenuItem Name="version" Header="Version" Click="version_Click" />
+                <MenuItem Name="exit" Header="Exit" Click="exit_Click"/>
+            </MenuItem>
+        </Menu>
+
+        <!-- Główna zawartość okna -->
+        <Grid>
+            <TreeView Name="employeeTreeView" PreviewMouseRightButtonDown="employeeTreeView_PreviewMouseRightButtonDown">
+                <TreeView.ItemTemplate>
+                    <HierarchicalDataTemplate DataType="{x:Type local:Employee}" ItemsSource="{Binding Subordinates}">
+                        <StackPanel>
+                            <TextBlock Text="{Binding Name}" FontWeight="Bold"/>
+                            <TextBlock Text="{Binding Age}"/>
+                            <TextBlock Text="{Binding Salary}"/>
+                        </StackPanel>
+                    </HierarchicalDataTemplate>
+                </TreeView.ItemTemplate>
+            </TreeView>
+        </Grid>
+    </DockPanel>
+</Window>
