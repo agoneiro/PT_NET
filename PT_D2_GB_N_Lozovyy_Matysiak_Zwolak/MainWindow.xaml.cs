@@ -4,6 +4,8 @@ using System.Windows;
 using System.Diagnostics;
 using System.Windows.Controls;
 using System.Windows.Media;
+using System.Linq;
+using System.Collections.ObjectModel;
 
 namespace PT_D2_GB_N_Lozovyy_Matysiak_Zwolak
 {
@@ -28,11 +30,10 @@ namespace PT_D2_GB_N_Lozovyy_Matysiak_Zwolak
 
         {
             var sortingKind = SortingKind.None; 
-            int subordinates = 100;
+            int subordinates = 3;
             int depth = 3;
             Employee ceo = EmployeeGenerator.GenerateCeoEmployee(sortingKind, subordinates, depth);
-            
-            employeeTreeView.ItemsSource = new List<Employee> { ceo };
+            employeeTreeView.ItemsSource = new ObservableCollection<Employee>{ ceo };
             Debug.WriteLine("Koniec generowania");
             
         }
@@ -43,12 +44,12 @@ namespace PT_D2_GB_N_Lozovyy_Matysiak_Zwolak
 
             if (clickedItem != null)
             {
-                // Przypisujemy kontekstowe menu
+                
                 AssignContextMenuToTreeViewItems(clickedItem);
             }
         }
 
-        // Funkcja pomocnicza, która przechodzi przez drzewo wizualne i znajduje TreeViewItem
+        
         private TreeViewItem GetTreeViewItemUnderMouse(DependencyObject originalSource)
         {
             while (originalSource != null && !(originalSource is TreeViewItem))
@@ -59,51 +60,82 @@ namespace PT_D2_GB_N_Lozovyy_Matysiak_Zwolak
             return originalSource as TreeViewItem;
         }
 
-        // Funkcja przypisująca menu kontekstowe do TreeViewItem
+        
         private void AssignContextMenuToTreeViewItems(TreeViewItem item)
         {
-            // Tworzymy menu kontekstowe
+            
             ContextMenu contextMenu = new ContextMenu();
 
-            // Tworzymy opcję Delete
+            
             MenuItem deleteMenuItem = new MenuItem { Header = "Delete" };
-            deleteMenuItem.Click += DeleteMenuItem_Click; // Możesz zaimplementować usuwanie elementu
-
-            // Dodajemy opcję do menu
+            deleteMenuItem.Click += DeleteMenuItem_Click;
             contextMenu.Items.Add(deleteMenuItem);
 
-            // Przypisujemy menu do elementu
+
+            MenuItem createMenuItem = new MenuItem { Header = "Create" };
+            createMenuItem.Click += CreateMenuItem_Click;
+            
+
+            
             item.ContextMenu = contextMenu;
         }
+        private void CreateMenuItem_Click(object sender, RoutedEventArgs e)
+        {
 
-        // Event handler dla kliknięcia "Delete"
+        }
+
         private void DeleteMenuItem_Click(object sender, RoutedEventArgs e)
         {
             var menuItem = sender as MenuItem;
             if (menuItem == null) return;
 
-           
+
             var contextMenu = menuItem.Parent as ContextMenu;
             if (contextMenu == null) return;
 
-           
+
             var item = contextMenu.PlacementTarget as TreeViewItem;
             if (item == null) return;
 
             var employee = item.DataContext as Employee;
             if (employee == null) return;
 
-            Debug.WriteLine($"Usunięto pracownika: {employee.Name}");
+            Debug.WriteLine($"Chcemy usunac pracownika: {employee.Name}, {employee.Id} ");
 
-            
-            if (employeeTreeView.ItemsSource is List<Employee> employees)
+
+
+
+
+            //TODO NAPRAWIC USUWANIE BO NIE DZIALA
+            if (employeeTreeView.ItemsSource is ObservableCollection<Employee> rootEmployees)
             {
-                employees.Remove(employee);
-                employeeTreeView.ItemsSource = null;
-                employeeTreeView.ItemsSource = employees;
+
+                Debug.WriteLine($"Weszlismi do IFa ");
+
+               
+                foreach (var root in rootEmployees.ToList()) 
+                {
+                    if (root.Id == employee.Id)
+                    {
+                        rootEmployees.Remove(root);
+                        Debug.WriteLine($"Usunięto pracownika: {employee.Name}, {employee.Id} ");
+                        break;
+                    }
+
+                    if (EmployeeGenerator.RemoveEmployeeById(root, employee.Id))
+                    {
+                        break;
+                    }
+                }
+
+                
+
+
+
+
+
             }
         }
-
 
         private void exit_Click(object sender, RoutedEventArgs e)
         {

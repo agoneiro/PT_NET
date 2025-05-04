@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -43,5 +44,44 @@ namespace PT_D2_GB_N_Lozovyy_Matysiak_Zwolak
 
             return ceo;
         }
+        public static bool RemoveEmployeeDFS(Employee emp, Employee wanted)
+        {
+            if (emp.Subordinates.Contains(wanted))
+            {
+                emp.Subordinates.Remove(wanted);
+                return true;
+            }
+            foreach (var sub in emp.Subordinates)
+            {
+                if (RemoveEmployeeDFS(sub, wanted))
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+        public static bool RemoveEmployeeById(Employee parent, int idToRemove)
+        {
+            // Szukamy pracownika do usunięcia w bezpośrednich podwładnych
+            foreach (var emp in parent.Subordinates)
+            {
+                if (emp.Id == idToRemove)
+                {
+                    parent.Subordinates.Remove(emp);
+                    Debug.WriteLine($"Usunięto pracownika: {emp.Name}, {emp.Id}");
+                    return true;
+                }
+            }
+
+            // Jeśli nie znaleziono, przeszukujemy rekurencyjnie podwładnych
+            foreach (var sub in parent.Subordinates)
+            {
+                if (RemoveEmployeeById(sub, idToRemove))
+                    return true;
+            }
+
+            return false;
+        }
+
     }
 }

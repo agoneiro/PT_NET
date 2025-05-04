@@ -1,5 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.Diagnostics;
 using System.Linq;
 using System.Text;
@@ -16,14 +18,14 @@ namespace PT_D2_GB_N_Lozovyy_Matysiak_Zwolak
         ByName,
         ByAge
     }
-    public class Employee : IComparable<Employee>
+    public class Employee : IComparable<Employee> 
     {
         private static int nextId = 0;
 
         public string Name { get; set; }
         public int Age { get; set; }
         public double Salary { get; set; }
-        public ICollection<Employee> Subordinates { get; set; }
+        public ObservableCollection<Employee> Subordinates { get; set; }
         public int Id { get; }
         public ContextMenu ContextMenu { get; set; }
 
@@ -34,7 +36,7 @@ namespace PT_D2_GB_N_Lozovyy_Matysiak_Zwolak
             Name = name;
             Age = age;
             Salary = salary;
-            Subordinates = subordinates ?? new HashSet<Employee>();
+            Subordinates = new ObservableCollection<Employee>();
             Id = nextId++;
         }
 
@@ -140,12 +142,17 @@ namespace PT_D2_GB_N_Lozovyy_Matysiak_Zwolak
             switch (sortingKind)
             {
                 case SortingKind.ByName:
-                    return new SortedSet<Employee>(); 
+                    return new ObservableCollection<Employee>();
                 case SortingKind.ByAge:
-                    return new SortedSet<Employee>(new Employee.AgeComparer()); 
+                    return new ObservableCollection<Employee>();
                 default:
-                    return new HashSet<Employee>(); 
+                    return new ObservableCollection<Employee>();
             }
         }
+        ~Employee() 
+        {
+            Debug.WriteLine($"Usuwanie pracownika z pamięci: {Name} (ID: {Id})");
+        }
+
     }
 }
