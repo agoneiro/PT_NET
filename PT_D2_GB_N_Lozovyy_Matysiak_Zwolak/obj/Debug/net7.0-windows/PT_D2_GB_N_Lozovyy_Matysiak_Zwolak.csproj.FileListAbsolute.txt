@@ -21,3 +21,5 @@ C:\Users\polsk\OneDrive\Pulpit\STUDIA\semestr4\PT_D2_GB_N_Lozovyy_Matysiak_Zwola
 C:\Users\polsk\OneDrive\Pulpit\STUDIA\semestr4\PT_D2_GB_N_Lozovyy_Matysiak_Zwolak\PT_D2_GB_N_Lozovyy_Matysiak_Zwolak\obj\Debug\net7.0-windows\GeneratedInternalTypeHelper.g.cs
 C:\Users\polsk\OneDrive\Pulpit\STUDIA\semestr4\PT_D2_GB_N_Lozovyy_Matysiak_Zwolak\PT_D2_GB_N_Lozovyy_Matysiak_Zwolak\obj\Debug\net7.0-windows\VersionWindow.g.cs
 C:\Users\polsk\OneDrive\Pulpit\STUDIA\semestr4\PT_D2_GB_N_Lozovyy_Matysiak_Zwolak\PT_D2_GB_N_Lozovyy_Matysiak_Zwolak\obj\Debug\net7.0-windows\VersionWindow.baml
+C:\Users\polsk\OneDrive\Pulpit\STUDIA\semestr4\PT_D2_GB_N_Lozovyy_Matysiak_Zwolak\PT_D2_GB_N_Lozovyy_Matysiak_Zwolak\obj\Debug\net7.0-windows\CreateWindow.g.cs
+C:\Users\polsk\OneDrive\Pulpit\STUDIA\semestr4\PT_D2_GB_N_Lozovyy_Matysiak_Zwolak\PT_D2_GB_N_Lozovyy_Matysiak_Zwolak\obj\Debug\net7.0-windows\CreateWindow.baml

@@ -74,13 +74,33 @@ namespace PT_D2_GB_N_Lozovyy_Matysiak_Zwolak
 
             MenuItem createMenuItem = new MenuItem { Header = "Create" };
             createMenuItem.Click += CreateMenuItem_Click;
-            
+            contextMenu.Items.Add(createMenuItem);
 
-            
+
             item.ContextMenu = contextMenu;
         }
         private void CreateMenuItem_Click(object sender, RoutedEventArgs e)
         {
+            var menuItem = sender as MenuItem;
+            if (menuItem == null) return;
+
+
+            var contextMenu = menuItem.Parent as ContextMenu;
+            if (contextMenu == null) return;
+
+
+            var item = contextMenu.PlacementTarget as TreeViewItem;
+            if (item == null) return;
+
+            var employee = item.DataContext as Employee;
+            if (employee == null) return;
+
+
+            CreateWindow createWindow = new CreateWindow();
+            createWindow.DataContext = employee;
+            createWindow.Show();
+
+            // TODO 
 
         }
 
@@ -106,7 +126,7 @@ namespace PT_D2_GB_N_Lozovyy_Matysiak_Zwolak
 
 
 
-            //TODO NAPRAWIC USUWANIE BO NIE DZIALA
+            
             if (employeeTreeView.ItemsSource is ObservableCollection<Employee> rootEmployees)
             {
 
