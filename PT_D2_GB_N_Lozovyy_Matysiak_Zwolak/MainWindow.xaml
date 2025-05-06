@@ -18,17 +18,29 @@
 
         <!-- Główna zawartość okna -->
         <Grid>
-            <TreeView Name="EmployeeTreeView" PreviewMouseRightButtonDown="EmployeeTreeView_PreviewMouseRightButtonDown">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="2*" />
+            </Grid.ColumnDefinitions>
+            
+            <TreeView Grid.Column="0"
+                      Name="EmployeeTreeView"
+                      PreviewMouseRightButtonDown="EmployeeTreeView_PreviewMouseRightButtonDown"
+                      SelectedItemChanged="EmployeeTreeView_SelectedItemChanged">
                 <TreeView.ItemTemplate>
                     <HierarchicalDataTemplate DataType="{x:Type local:Employee}" ItemsSource="{Binding Subordinates}">
-                        <StackPanel>
-                            <TextBlock Text="{Binding Name}" FontWeight="Bold"/>
-                            <TextBlock Text="{Binding Age}"/>
-                            <TextBlock Text="{Binding Salary}"/>
-                        </StackPanel>
+                        <TextBlock Text="{Binding Name}" />
                     </HierarchicalDataTemplate>
                 </TreeView.ItemTemplate>
             </TreeView>
+            
+            <!-- Wyświetlanie rekurencyjne zawartości aktualnego obiektu -->
+            <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                    <TextBlock x:Name="TextBlockDetails" TextWrapping="Wrap"/>
+                </StackPanel>
+            </ScrollViewer>
+
         </Grid>
     </DockPanel>
 </Window>
