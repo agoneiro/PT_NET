@@ -1,6 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Windows;
+﻿using System.Windows;
 using System.Diagnostics;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -17,41 +15,46 @@ namespace PT_D2_GB_N_Lozovyy_Matysiak_Zwolak
         public MainWindow()
         {
             InitializeComponent();
-            Debug.WriteLine("chuj");
         }
-        private void version_Click(object sender, RoutedEventArgs e)
+        
+        private void VersionClick(object sender, RoutedEventArgs e)
         {
-            
             VersionWindow versionWindow = new VersionWindow();
             versionWindow.Show(); 
         }
 
-        private void generate_data_Click(object sender, RoutedEventArgs e)
-
+        private void GenerateDataClick(object sender, RoutedEventArgs e)
         {
-            var sortingKind = SortingKind.None; 
             int subordinates = 3;
             int depth = 3;
-            Employee ceo = EmployeeGenerator.GenerateCeoEmployee(sortingKind, subordinates, depth);
-            employeeTreeView.ItemsSource = new ObservableCollection<Employee>{ ceo };
-            Debug.WriteLine("Koniec generowania");
+            Employee ceo = EmployeeGenerator.GenerateCeoEmployee(subordinates, depth);
             
+            EmployeeTreeView.ItemsSource = new ObservableCollection<Employee>{ ceo };
         }
-        private void employeeTreeView_PreviewMouseRightButtonDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
-        {
-            
-            var clickedItem = GetTreeViewItemUnderMouse(e.OriginalSource as DependencyObject);
-
-            if (clickedItem != null)
-            {
-                
-                AssignContextMenuToTreeViewItems(clickedItem);
-            }
-        }
-
         
-        private TreeViewItem GetTreeViewItemUnderMouse(DependencyObject originalSource)
+        private void EmployeeTreeView_PreviewMouseRightButtonDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
         {
+            var originalSource = e.OriginalSource as DependencyObject;
+            if (originalSource == null)
+            {
+                return;
+            }
+            var clickedItem = GetTreeViewItemUnderMouse(originalSource);
+            if (clickedItem == null)
+            {
+                return;
+            }
+            
+            AssignContextMenuToTreeViewItems(clickedItem);
+        }
+        
+        private TreeViewItem? GetTreeViewItemUnderMouse(DependencyObject? originalSource)
+        {
+            if (originalSource == null)
+            {
+                return null;
+            }
+            
             while (originalSource != null && !(originalSource is TreeViewItem))
             {
                 originalSource = VisualTreeHelper.GetParent(originalSource);
@@ -59,80 +62,43 @@ namespace PT_D2_GB_N_Lozovyy_Matysiak_Zwolak
 
             return originalSource as TreeViewItem;
         }
-
         
         private void AssignContextMenuToTreeViewItems(TreeViewItem item)
         {
-            
             ContextMenu contextMenu = new ContextMenu();
-
             
             MenuItem deleteMenuItem = new MenuItem { Header = "Delete" };
             deleteMenuItem.Click += DeleteMenuItem_Click;
             contextMenu.Items.Add(deleteMenuItem);
 
-
             MenuItem createMenuItem = new MenuItem { Header = "Create" };
             createMenuItem.Click += CreateMenuItem_Click;
             contextMenu.Items.Add(createMenuItem);
 
-
             item.ContextMenu = contextMenu;
         }
+        
         private void CreateMenuItem_Click(object sender, RoutedEventArgs e)
         {
-            var menuItem = sender as MenuItem;
-            if (menuItem == null) return;
-
-
-            var contextMenu = menuItem.Parent as ContextMenu;
-            if (contextMenu == null) return;
-
-
-            var item = contextMenu.PlacementTarget as TreeViewItem;
-            if (item == null) return;
-
-            var employee = item.DataContext as Employee;
-            if (employee == null) return;
-
+            if (EmployeeTreeView.SelectedItem is not Employee employee)
+                return;
 
             CreateWindow createWindow = new CreateWindow();
             createWindow.DataContext = employee;
             createWindow.Show();
 
-            // TODO 
-
+            // TODO
         }
 
         private void DeleteMenuItem_Click(object sender, RoutedEventArgs e)
         {
-            var menuItem = sender as MenuItem;
-            if (menuItem == null) return;
-
-
-            var contextMenu = menuItem.Parent as ContextMenu;
-            if (contextMenu == null) return;
-
-
-            var item = contextMenu.PlacementTarget as TreeViewItem;
-            if (item == null) return;
-
-            var employee = item.DataContext as Employee;
-            if (employee == null) return;
-
-            Debug.WriteLine($"Chcemy usunac pracownika: {employee.Name}, {employee.Id} ");
-
-
-
-
-
+            if (EmployeeTreeView.SelectedItem is not Employee employee)
+                return;
             
-            if (employeeTreeView.ItemsSource is ObservableCollection<Employee> rootEmployees)
+            Debug.WriteLine($"Usuwanie: {employee.Name}, ID: {employee.Id}");
+            
+            if (EmployeeTreeView.ItemsSource is ObservableCollection<Employee> rootEmployees)
             {
-
-                Debug.WriteLine($"Weszlismi do IFa ");
-
-               
                 foreach (var root in rootEmployees.ToList()) 
                 {
                     if (root.Id == employee.Id)
@@ -147,21 +113,12 @@ namespace PT_D2_GB_N_Lozovyy_Matysiak_Zwolak
                         break;
                     }
                 }
-
-                
-
-
-
-
-
             }
         }
 
-        private void exit_Click(object sender, RoutedEventArgs e)
+        private void ExitClick(object sender, RoutedEventArgs e)
         {
             Close();
         }
-
-        
     }
 }

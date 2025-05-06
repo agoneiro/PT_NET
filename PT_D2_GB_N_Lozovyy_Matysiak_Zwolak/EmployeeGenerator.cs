@@ -2,34 +2,30 @@
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace PT_D2_GB_N_Lozovyy_Matysiak_Zwolak
 {
     public class EmployeeGenerator
     {
-
-
-        private static readonly List<string> Names = new List<string>
+        private static readonly List<string> Names = new List<string> 
         {
         "Krzysztof", "Michal", "Karol", "Ostap", "Kazimierz",
         "Zofia", "Wojciech", "Miroslawa", "Tadeusz", "Beata",
         "Pawel", "Emilia", "Jerzy"
         };
 
-        public static Employee RandomEmployee(SortingKind sortingKind)
+        public static Employee RandomEmployee()
         {
             string randomName = Names[new Random().Next(Names.Count)];
             int randomAge = 25 + new Random().Next(5); 
             double randomSalary = 50000.0 + new Random().Next(1000); 
 
-            return new Employee(randomName, randomAge, randomSalary, Employee.SetWithSortingKind(sortingKind));
+            return new Employee(randomName, randomAge, randomSalary);
         }
 
-        public static Employee GenerateCeoEmployee(SortingKind sortingKind, int subordinatesNumber, int depth)
+        public static Employee GenerateCeoEmployee(int subordinatesNumber, int depth)
         {
-            Employee ceo = RandomEmployee(sortingKind);
+            Employee ceo = RandomEmployee();
 
             if (depth == 1)
             {
@@ -38,28 +34,14 @@ namespace PT_D2_GB_N_Lozovyy_Matysiak_Zwolak
 
             for (int i = 0; i < subordinatesNumber; i++)
             {
-                Employee manager = GenerateCeoEmployee(sortingKind, subordinatesNumber, depth - 1);
+                Employee manager = GenerateCeoEmployee(subordinatesNumber, depth - 1);
                 ceo.AddSubordinate(manager);
             }
 
             return ceo;
         }
-        public static bool RemoveEmployeeDFS(Employee emp, Employee wanted)
-        {
-            if (emp.Subordinates.Contains(wanted))
-            {
-                emp.Subordinates.Remove(wanted);
-                return true;
-            }
-            foreach (var sub in emp.Subordinates)
-            {
-                if (RemoveEmployeeDFS(sub, wanted))
-                {
-                    return true;
-                }
-            }
-            return false;
-        }
+
+        
         public static bool RemoveEmployeeById(Employee parent, int idToRemove)
         {
             // Szukamy pracownika do usunięcia w bezpośrednich podwładnych
@@ -74,7 +56,7 @@ namespace PT_D2_GB_N_Lozovyy_Matysiak_Zwolak
             }
 
             // Jeśli nie znaleziono, przeszukujemy rekurencyjnie podwładnych
-            foreach (var sub in parent.Subordinates)
+            foreach (var sub in parent.Subordinates.ToList())
             {
                 if (RemoveEmployeeById(sub, idToRemove))
                     return true;

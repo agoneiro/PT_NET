@@ -10,15 +10,15 @@
         <!-- Menu u góry -->
         <Menu DockPanel.Dock="Top">
             <MenuItem Header="Application">
-                <MenuItem Name="generate_data" Header="Generate data" Click="generate_data_Click"/>
-                <MenuItem Name="version" Header="Version" Click="version_Click" />
-                <MenuItem Name="exit" Header="Exit" Click="exit_Click"/>
+                <MenuItem Name="GenerateData" Header="Generate data" Click="GenerateDataClick"/>
+                <MenuItem Name="Version" Header="Version" Click="VersionClick" />
+                <MenuItem Name="Exit" Header="Exit" Click="ExitClick"/>
             </MenuItem>
         </Menu>
 
         <!-- Główna zawartość okna -->
         <Grid>
-            <TreeView Name="employeeTreeView" PreviewMouseRightButtonDown="employeeTreeView_PreviewMouseRightButtonDown">
+            <TreeView Name="EmployeeTreeView" PreviewMouseRightButtonDown="EmployeeTreeView_PreviewMouseRightButtonDown">
                 <TreeView.ItemTemplate>
                     <HierarchicalDataTemplate DataType="{x:Type local:Employee}" ItemsSource="{Binding Subordinates}">
                         <StackPanel>

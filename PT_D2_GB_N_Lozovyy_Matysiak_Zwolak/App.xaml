@@ -4,6 +4,5 @@
              xmlns:local="clr-namespace:PT_D2_GB_N_Lozovyy_Matysiak_Zwolak"
              StartupUri="MainWindow.xaml">
     <Application.Resources>
-         
     </Application.Resources>
 </Application>
