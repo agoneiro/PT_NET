@@ -67,7 +67,7 @@ namespace PT_D2_GB_N_Lozovyy_Matysiak_Zwolak
 
             foreach (var subordinate in emp.Subordinates)
             {
-                details += GetEmployeeDetails(subordinate, indent + " ");
+                details += GetEmployeeDetails(subordinate, indent + "  ");
             }
 
             return details;
