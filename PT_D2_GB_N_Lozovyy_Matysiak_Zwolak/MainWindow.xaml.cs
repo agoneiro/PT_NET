@@ -59,6 +59,12 @@ namespace PT_D2_GB_N_Lozovyy_Matysiak_Zwolak
                 DataContext = this;
                 TextBlockDetails.Text = GetEmployeeDetails(emp);
             }
+            else
+            {
+                SelectedEmployee = null;
+                DataContext = this;
+                TextBlockDetails.Text = "";
+            }
         }
 
         private string GetEmployeeDetails(Employee emp, string indent = "")
