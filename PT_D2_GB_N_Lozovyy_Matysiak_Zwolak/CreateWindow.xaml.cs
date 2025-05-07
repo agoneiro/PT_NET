@@ -57,5 +57,13 @@ namespace PT_D2_GB_N_Lozovyy_Matysiak_Zwolak
                 DialogResult = true;
             }
         }
+
+        private void GenerateButton_Click(object sender, RoutedEventArgs e)
+        {
+            Employee emp = EmployeeGenerator.RandomEmployee();
+            NameBox.Text = emp.Name;
+            AgeBox.Text = emp.Age.ToString();
+            SalaryBox.Text = emp.Salary.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        }
     }
 }

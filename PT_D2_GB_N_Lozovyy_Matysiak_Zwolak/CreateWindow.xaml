@@ -13,6 +13,7 @@
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="Auto"/>
@@ -30,5 +31,6 @@
         <TextBox x:Name="SalaryBox" Grid.Row="3" Grid.Column="1" Margin="10"/>
 
         <Button Grid.Column="0" Name="CreateButton" Content="Create" Grid.Row="4" Grid.ColumnSpan="2" Margin="10,32,0,-22" Click="CreateButton_Click"/>
+        <Button Grid.Column="0" Name="GenerateButton" Content="Generate" Grid.Row="5" Grid.ColumnSpan="2" Margin="10,32,0,-22" Click="GenerateButton_Click"/>
     </Grid>
 </Window>
