@@ -149,10 +149,6 @@ namespace PT_D2_GB_N_Lozovyy_Matysiak_Zwolak
             if (result == true)
             {
                 Employee newEmployee = createWindow.CreatedEmployee;
-
-
-                MessageBox.Show($"Utworzono: {newEmployee.Name} {newEmployee.Age}");
-
                 employee.Subordinates.Add(newEmployee);
             }
         }
