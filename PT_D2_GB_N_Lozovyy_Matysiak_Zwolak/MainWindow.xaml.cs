@@ -127,29 +127,21 @@ namespace PT_D2_GB_N_Lozovyy_Matysiak_Zwolak
         
         private void CreateMenuItem_Click(object sender, RoutedEventArgs e)
         {
-            var menuItem = sender as MenuItem;
-            if (menuItem == null) return;
-
-
-            var contextMenu = menuItem.Parent as ContextMenu;
-            if (contextMenu == null) return;
-
-
-            var item = contextMenu.PlacementTarget as TreeViewItem;
-            if (item == null) return;
-
-            var employee = item.DataContext as Employee;
-            if (employee == null) return;
-
+            if (EmployeeTreeView.SelectedItem is not Employee employee)
+                return;
 
             CreateWindow createWindow = new CreateWindow();
 
-
             bool? result = createWindow.ShowDialog();
-            if (result == true)
+            if (result == true && createWindow.CreatedEmployee != null)
             {
                 Employee newEmployee = createWindow.CreatedEmployee;
                 employee.Subordinates.Add(newEmployee);
+                
+                if (SelectedEmployee != null)
+                {
+                    TextBlockDetails.Text = GetEmployeeDetails(SelectedEmployee);
+                }
             }
         }
 
