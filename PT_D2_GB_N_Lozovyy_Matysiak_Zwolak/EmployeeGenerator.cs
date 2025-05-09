@@ -13,16 +13,23 @@ namespace PT_D2_GB_N_Lozovyy_Matysiak_Zwolak
         "Zofia", "Wojciech", "Miroslawa", "Tadeusz", "Beata",
         "Pawel", "Emilia", "Jerzy"
         };
-
+        
         public static Employee RandomEmployee()
         {
             string randomName = Names[new Random().Next(Names.Count)];
             int randomAge = 25 + new Random().Next(5); 
             double randomSalary = 50000.0 + new Random().Next(1000); 
 
-            return new Employee(randomName, randomAge, randomSalary);
+            return new Employee(randomName, randomAge, randomSalary,null,RandomEmployeeMetrics());
         }
-
+        public static EmployeeMetrics RandomEmployeeMetrics()
+        {   Random rnd = new Random();
+            int rating = rnd.Next(1,11);
+            Array teams = Enum.GetValues(typeof(Team));
+            
+            Team team = (Team)teams.GetValue(rnd.Next(teams.Length));
+            return new EmployeeMetrics(rating, team);
+        }
         public static Employee GenerateCeoEmployee(int subordinatesNumber, int depth)
         {
             Employee ceo = RandomEmployee();

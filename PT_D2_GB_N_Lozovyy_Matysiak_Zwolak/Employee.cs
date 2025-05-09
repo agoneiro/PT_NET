@@ -17,8 +17,9 @@ namespace PT_D2_GB_N_Lozovyy_Matysiak_Zwolak
         public ObservableCollection<Employee> Subordinates { get; set; }
         public int Id { get; }
         public ContextMenu ContextMenu { get; set; }
+        public EmployeeMetrics Metric{ get; set; }
        
-        public Employee(string name, int age, double salary, ICollection<Employee>? subordinates = null)
+        public Employee(string name, int age, double salary, ICollection<Employee>? subordinates = null, EmployeeMetrics? metric = null)
         {
             Name = name;
             Age = age;
@@ -26,6 +27,7 @@ namespace PT_D2_GB_N_Lozovyy_Matysiak_Zwolak
             Subordinates = new ObservableCollection<Employee>();
             Id = _nextId++;
             ContextMenu = new ContextMenu();
+            Metric = metric ?? new EmployeeMetrics();
         }
 
         public void AddSubordinate(Employee subordinate)

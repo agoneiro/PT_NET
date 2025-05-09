@@ -69,7 +69,7 @@ namespace PT_D2_GB_N_Lozovyy_Matysiak_Zwolak
 
         private string GetEmployeeDetails(Employee emp, string indent = "")
         {
-            var details = $"{indent}{emp.Name} (ID: {emp.Id}, Age: {emp.Age}, Salary: {emp.Salary})\n";
+            var details = $"{indent}{emp.Name} (ID: {emp.Id}, Age: {emp.Age}, Salary: {emp.Salary}, Rating: {emp.Metric.Rating} Team: {emp.Metric.Team}\n";
 
             foreach (var subordinate in emp.Subordinates)
             {
