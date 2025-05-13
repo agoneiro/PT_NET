@@ -2,7 +2,8 @@
 using System.Collections.Generic;
 using System.Xml.Serialization;
 using System.IO;
-    
+using System.Xml;
+
 namespace PT_D2_GB_N_Lozovyy_Matysiak_Zwolak;
 
 public class DataService
@@ -48,5 +49,37 @@ public class DataService
             sub.Id = (int)(baseTimestamp + counter++);
             RegenerateIdsRecursively(sub, ref counter, baseTimestamp);
         }
+    }
+
+    public List<int> GetUniqueValuesFromXml(string path, string xpath)
+    {
+        var uniqueValues = new List<int>();
+        
+        try
+        {
+            var doc = new XmlDocument();
+            doc.Load(path);
+
+            var nodes = doc.SelectNodes(xpath);
+            if (nodes == null || nodes.Count == 0)
+            {
+                Console.WriteLine("nie znaleziono zadnych nodow XPath");
+                return uniqueValues;
+            }
+
+            foreach (XmlNode node in nodes)
+            {
+                if (int.TryParse(node.InnerText, out int value) && !uniqueValues.Contains(value))
+                {
+                    uniqueValues.Add(value);
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error XML: {ex.Message}");
+        }
+
+        return uniqueValues;
     }
 }

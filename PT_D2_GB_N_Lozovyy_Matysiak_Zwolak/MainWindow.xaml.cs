@@ -149,6 +149,10 @@ namespace PT_D2_GB_N_Lozovyy_Matysiak_Zwolak
             MenuItem deserialize = new MenuItem {Header = "Deserialize"};
             deserialize.Click += Deserialize_Click;
             contextMenu.Items.Add(deserialize);
+
+            MenuItem uniqueValues = new MenuItem { Header = "Unique Values (XPath)" };
+            uniqueValues.Click += UniqueValues_Click;
+            contextMenu.Items.Add(uniqueValues);
             
             item.ContextMenu = contextMenu;
         }
@@ -218,6 +222,24 @@ namespace PT_D2_GB_N_Lozovyy_Matysiak_Zwolak
         {
             string path = "data.xml";
             _dataService.SerializeToXml(_employeeList, path);
+        }
+
+        private void UniqueValues_Click(object sender, RoutedEventArgs e)
+        {
+            string path = "data.xml";
+
+            string xpath = "//Employee/Metric/Rating";
+            var uniqueValues = _dataService.GetUniqueValuesFromXml(path, xpath);
+            
+            if (uniqueValues.Any())
+            {
+                Console.WriteLine("XPath: " + xpath);
+                Console.WriteLine("znaleziono unikalne wartosci: ");
+                foreach (var value in uniqueValues)
+                {
+                    Console.WriteLine(value);
+                }
+            }
         }
 
         private void Deserialize_Click(object sender, RoutedEventArgs e)
