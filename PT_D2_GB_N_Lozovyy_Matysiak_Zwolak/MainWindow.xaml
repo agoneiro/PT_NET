@@ -12,6 +12,7 @@
             <MenuItem Header="Application">
                 <MenuItem Name="GenerateData" Header="Generate data" Click="GenerateDataClick"/>
                 <MenuItem Name="Version" Header="Version" Click="VersionClick" />
+ 
                 <MenuItem Name="Exit" Header="Exit" Click="ExitClick"/>
             </MenuItem>
         </Menu>

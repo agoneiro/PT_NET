@@ -5,6 +5,8 @@ using System.Windows.Media;
 using System.Linq;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Collections.Generic;
+using System;
 
 namespace PT_D2_GB_N_Lozovyy_Matysiak_Zwolak
 {
@@ -27,6 +29,7 @@ namespace PT_D2_GB_N_Lozovyy_Matysiak_Zwolak
         public MainWindow()
         {
             InitializeComponent();
+            
         }
         
         public event PropertyChangedEventHandler? PropertyChanged;
@@ -42,6 +45,8 @@ namespace PT_D2_GB_N_Lozovyy_Matysiak_Zwolak
             versionWindow.Show(); 
         }
 
+
+        
         private void GenerateDataClick(object sender, RoutedEventArgs e)
         {
             int subordinates = 3;
@@ -122,9 +127,84 @@ namespace PT_D2_GB_N_Lozovyy_Matysiak_Zwolak
             createMenuItem.Click += CreateMenuItem_Click;
             contextMenu.Items.Add(createMenuItem);
 
+
             item.ContextMenu = contextMenu;
+
+
+
+            MenuItem query1 = new MenuItem { Header = "Query 1: Projection" };
+            query1.Click += Query1_Click;
+            contextMenu.Items.Add(query1);
+
+            MenuItem query2 = new MenuItem { Header = "Query 2: Grouping" };
+            query2.Click += Query2_Click;
+            contextMenu.Items.Add(query2);
+
+
         }
-        
+
+        private List<dynamic>? _lastProjectionResult;
+
+
+        private void Query1_Click(object sender, RoutedEventArgs e)
+        {
+            if (EmployeeTreeView.ItemsSource is not ObservableCollection<Employee> employees)
+                return;
+
+            var flatList = Flatten(employees);
+
+            _lastProjectionResult = flatList
+                .Where(emp => emp.Id % 2 == 1)
+                .Select(emp => new
+                {
+                    SUM_OF = emp.Metric.Rating + emp.Metric.PerformanceScore,
+                    UPPERCASE = emp.Metric.Team.ToString().ToUpper()
+                })
+                .Cast<dynamic>() 
+                .ToList();
+
+            Console.WriteLine("Query 1 Results:");
+            foreach (var item in _lastProjectionResult)
+            {
+                Console.WriteLine($"SUM_OF: {item.SUM_OF}, UPPERCASE: {item.UPPERCASE}");
+            }
+        }
+
+
+
+        private void Query2_Click(object sender, RoutedEventArgs e)
+        {
+            if (_lastProjectionResult == null)
+            {
+                Console.WriteLine("Brak danych z Query 1");
+                return;
+            }
+
+            var grouped = _lastProjectionResult
+                .GroupBy(item => (string)item.UPPERCASE)
+                .Select(group => new
+                {
+                    Team = group.Key,
+                    Average = group.Average(g => (double)g.SUM_OF)
+                });
+
+            Console.WriteLine("Query 2 Grouping:");
+            foreach (var group in grouped)
+            {
+                Console.WriteLine($"Team: {group.Team}, Avg SUM_OF: {group.Average:F2}");
+            }
+        }
+        private List<Employee> Flatten(IEnumerable<Employee> employees)
+        {
+            var result = new List<Employee>();
+            foreach (var emp in employees)
+            {
+                result.Add(emp);
+                result.AddRange(Flatten(emp.Subordinates));
+            }
+            return result;
+        }
+
         private void CreateMenuItem_Click(object sender, RoutedEventArgs e)
         {
             if (EmployeeTreeView.SelectedItem is not Employee employee)

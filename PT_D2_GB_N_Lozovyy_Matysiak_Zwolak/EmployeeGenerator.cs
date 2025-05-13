@@ -26,7 +26,7 @@ namespace PT_D2_GB_N_Lozovyy_Matysiak_Zwolak
         {   Random rnd = new Random();
             int rating = rnd.Next(1,11);
             Array teams = Enum.GetValues(typeof(Team));
-            
+            double perf = rnd.NextDouble();
             Team team = (Team)teams.GetValue(rnd.Next(teams.Length));
             return new EmployeeMetrics(rating, team);
         }
