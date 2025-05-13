@@ -15,6 +15,9 @@ namespace PT_D2_GB_N_Lozovyy_Matysiak_Zwolak
     /// </summary>
     public partial class MainWindow : Window, INotifyPropertyChanged
     {
+        private DataService _dataService = new DataService();
+        private List<Employee> _employeeList = new List<Employee>();
+        
         private Employee? _selectedEmployee;
         public Employee? SelectedEmployee
         {
@@ -54,6 +57,7 @@ namespace PT_D2_GB_N_Lozovyy_Matysiak_Zwolak
             Employee ceo = EmployeeGenerator.GenerateCeoEmployee(subordinates, depth);
             
             EmployeeTreeView.ItemsSource = new ObservableCollection<Employee>{ ceo };
+            _employeeList = Flatten(new List<Employee> { ceo });
         }
         
         private void EmployeeTreeView_SelectedItemChanged(object sender, RoutedPropertyChangedEventArgs<object> e)
@@ -141,19 +145,25 @@ namespace PT_D2_GB_N_Lozovyy_Matysiak_Zwolak
             contextMenu.Items.Add(query2);
 
 
+            MenuItem serialize = new MenuItem {Header = "Serialize"};
+            serialize.Click += Serialize_Click;
+            contextMenu.Items.Add(serialize);
+            MenuItem deserialize = new MenuItem {Header = "Deserialize"};
+            deserialize.Click += Deserialize_Click;
+            contextMenu.Items.Add(deserialize);
         }
 
         private List<dynamic>? _lastProjectionResult;
 
-
         private void Query1_Click(object sender, RoutedEventArgs e)
         {
-            if (EmployeeTreeView.ItemsSource is not ObservableCollection<Employee> employees)
+            if (!_employeeList.Any())
+            {
+                Console.WriteLine("Lista pracowników jest pusta.");
                 return;
+            }
 
-            var flatList = Flatten(employees);
-
-            _lastProjectionResult = flatList
+            _lastProjectionResult = _employeeList
                 .Where(emp => emp.Id % 2 == 1)
                 .Select(emp => new
                 {
@@ -169,8 +179,6 @@ namespace PT_D2_GB_N_Lozovyy_Matysiak_Zwolak
                 Console.WriteLine($"SUM_OF: {item.SUM_OF}, UPPERCASE: {item.UPPERCASE}");
             }
         }
-
-
 
         private void Query2_Click(object sender, RoutedEventArgs e)
         {
@@ -194,6 +202,7 @@ namespace PT_D2_GB_N_Lozovyy_Matysiak_Zwolak
                 Console.WriteLine($"Team: {group.Team}, Avg SUM_OF: {group.Average:F2}");
             }
         }
+        
         private List<Employee> Flatten(IEnumerable<Employee> employees)
         {
             var result = new List<Employee>();
@@ -203,6 +212,32 @@ namespace PT_D2_GB_N_Lozovyy_Matysiak_Zwolak
                 result.AddRange(Flatten(emp.Subordinates));
             }
             return result;
+        }
+
+        private void Serialize_Click(object sender, RoutedEventArgs e)
+        {
+            string path = "data.xml";
+            _dataService.SerializeToXml(_employeeList, path);
+        }
+
+        private void Deserialize_Click(object sender, RoutedEventArgs e)
+        {
+            string path = "data.xml";
+            _employeeList = _dataService.DeserializeFromXml(path);
+            
+            if (_employeeList.Any())
+            {
+                EmployeeTreeView.ItemsSource = new ObservableCollection<Employee>(_employeeList);
+            }
+            else
+            {
+                EmployeeTreeView.ItemsSource = null;
+            }
+        }
+
+        private void RestoreHierarchy(List<Employee> employeeList)
+        {
+            var employeeMap = employeeList.ToDictionary(employee => employee.Id, employee => employee);
         }
 
         private void CreateMenuItem_Click(object sender, RoutedEventArgs e)

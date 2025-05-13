@@ -22,14 +22,19 @@ namespace PT_D2_GB_N_Lozovyy_Matysiak_Zwolak
 
             return new Employee(randomName, randomAge, randomSalary,null,RandomEmployeeMetrics());
         }
+        
         public static EmployeeMetrics RandomEmployeeMetrics()
-        {   Random rnd = new Random();
+        {   
+            Random rnd = new Random();
             int rating = rnd.Next(1,11);
             Array teams = Enum.GetValues(typeof(Team));
             double perf = rnd.NextDouble();
-            Team team = (Team)teams.GetValue(rnd.Next(teams.Length));
+
+            int idx = rnd.Next(teams.Length);
+            Team team = (Team)teams.GetValue(idx);
             return new EmployeeMetrics(rating, team);
         }
+        
         public static Employee GenerateCeoEmployee(int subordinatesNumber, int depth)
         {
             Employee ceo = RandomEmployee();
