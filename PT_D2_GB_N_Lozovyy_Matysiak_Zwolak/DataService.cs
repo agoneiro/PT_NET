@@ -29,13 +29,24 @@ public class DataService
         }
 
         long timestamp = DateTimeOffset.Now.ToUnixTimeSeconds();
+        int counter = 0;
+        
         foreach (Employee emp in employees)
         {
-            emp.Id = (int)timestamp;
-            timestamp++;
+            emp.Id = (int)(timestamp + counter++);
+            RegenerateIdsRecursively(emp, ref counter, timestamp);
         }
 
         Console.WriteLine($"wczytano z: {path}");
         return employees;
+    }
+    
+    private void RegenerateIdsRecursively(Employee emp, ref int counter, long baseTimestamp)
+    {
+        foreach (var sub in emp.Subordinates)
+        {
+            sub.Id = (int)(baseTimestamp + counter++);
+            RegenerateIdsRecursively(sub, ref counter, baseTimestamp);
+        }
     }
 }

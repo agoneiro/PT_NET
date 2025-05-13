@@ -54,10 +54,15 @@ namespace PT_D2_GB_N_Lozovyy_Matysiak_Zwolak
         {
             int subordinates = 3;
             int depth = 3;
-            Employee ceo = EmployeeGenerator.GenerateCeoEmployee(subordinates, depth);
             
-            EmployeeTreeView.ItemsSource = new ObservableCollection<Employee>{ ceo };
-            _employeeList = Flatten(new List<Employee> { ceo });
+            List<Employee> ceos = new List<Employee>();
+            for (int i = 0; i < 50; i++)
+            {
+                ceos.Add(EmployeeGenerator.GenerateCeoEmployee(subordinates, depth));
+            }
+            
+            EmployeeTreeView.ItemsSource = new ObservableCollection<Employee>(ceos);
+            _employeeList = ceos;
         }
         
         private void EmployeeTreeView_SelectedItemChanged(object sender, RoutedPropertyChangedEventArgs<object> e)
@@ -234,12 +239,7 @@ namespace PT_D2_GB_N_Lozovyy_Matysiak_Zwolak
                 EmployeeTreeView.ItemsSource = null;
             }
         }
-
-        private void RestoreHierarchy(List<Employee> employeeList)
-        {
-            var employeeMap = employeeList.ToDictionary(employee => employee.Id, employee => employee);
-        }
-
+        
         private void CreateMenuItem_Click(object sender, RoutedEventArgs e)
         {
             if (EmployeeTreeView.SelectedItem is not Employee employee)
