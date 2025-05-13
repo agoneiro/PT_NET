@@ -17,6 +17,7 @@ namespace PT_D2_GB_N_Lozovyy_Matysiak_Zwolak
     {
         private DataService _dataService = new DataService();
         private List<Employee> _employeeList = new List<Employee>();
+        private List<Employee> _flattenList = new List<Employee>();
         
         private Employee? _selectedEmployee;
         public Employee? SelectedEmployee
@@ -40,15 +41,12 @@ namespace PT_D2_GB_N_Lozovyy_Matysiak_Zwolak
         {
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
-
         
         private void VersionClick(object sender, RoutedEventArgs e)
         {
             VersionWindow versionWindow = new VersionWindow();
             versionWindow.Show(); 
         }
-
-
         
         private void GenerateDataClick(object sender, RoutedEventArgs e)
         {
@@ -63,6 +61,7 @@ namespace PT_D2_GB_N_Lozovyy_Matysiak_Zwolak
             
             EmployeeTreeView.ItemsSource = new ObservableCollection<Employee>(ceos);
             _employeeList = ceos;
+            _flattenList = Flatten(ceos);
         }
         
         private void EmployeeTreeView_SelectedItemChanged(object sender, RoutedPropertyChangedEventArgs<object> e)
@@ -136,11 +135,6 @@ namespace PT_D2_GB_N_Lozovyy_Matysiak_Zwolak
             createMenuItem.Click += CreateMenuItem_Click;
             contextMenu.Items.Add(createMenuItem);
 
-
-            item.ContextMenu = contextMenu;
-
-
-
             MenuItem query1 = new MenuItem { Header = "Query 1: Projection" };
             query1.Click += Query1_Click;
             contextMenu.Items.Add(query1);
@@ -148,14 +142,15 @@ namespace PT_D2_GB_N_Lozovyy_Matysiak_Zwolak
             MenuItem query2 = new MenuItem { Header = "Query 2: Grouping" };
             query2.Click += Query2_Click;
             contextMenu.Items.Add(query2);
-
-
+            
             MenuItem serialize = new MenuItem {Header = "Serialize"};
             serialize.Click += Serialize_Click;
             contextMenu.Items.Add(serialize);
             MenuItem deserialize = new MenuItem {Header = "Deserialize"};
             deserialize.Click += Deserialize_Click;
             contextMenu.Items.Add(deserialize);
+            
+            item.ContextMenu = contextMenu;
         }
 
         private List<dynamic>? _lastProjectionResult;
@@ -168,7 +163,7 @@ namespace PT_D2_GB_N_Lozovyy_Matysiak_Zwolak
                 return;
             }
 
-            _lastProjectionResult = _employeeList
+            _lastProjectionResult = _flattenList
                 .Where(emp => emp.Id % 2 == 1)
                 .Select(emp => new
                 {
@@ -233,6 +228,7 @@ namespace PT_D2_GB_N_Lozovyy_Matysiak_Zwolak
             if (_employeeList.Any())
             {
                 EmployeeTreeView.ItemsSource = new ObservableCollection<Employee>(_employeeList);
+                _flattenList = Flatten(_employeeList);
             }
             else
             {
