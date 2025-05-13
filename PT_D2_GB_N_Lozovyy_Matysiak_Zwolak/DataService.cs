@@ -3,11 +3,50 @@ using System.Collections.Generic;
 using System.Xml.Serialization;
 using System.IO;
 using System.Xml;
+using System.Xml.Linq;
+using System.Linq;
 
 namespace PT_D2_GB_N_Lozovyy_Matysiak_Zwolak;
 
 public class DataService
 {
+    public void GenerateHtmlTable(List<Employee> employees, string path)
+    {
+        var doc = new XDocument(
+            new XDocumentType("html", null, null, null),
+            new XElement("html",
+                new XElement("head",
+                    new XElement("title", "Employee List")),
+                new XElement("body",
+                    new XElement("table", new XAttribute("border", "1"),
+                        new XElement("thead",
+                            new XElement("tr",
+                                new XElement("th", "ID"),
+                                new XElement("th", "Name"),
+                                new XElement("th", "Age"),
+                                new XElement("th", "Salary"),
+                                new XElement("th", "Rating"),
+                                new XElement("th", "Team"))),
+                        new XElement("tbody",
+                            from emp in employees
+                            select new XElement("tr",
+                                new XElement("td", emp.Id),
+                                new XElement("td", emp.Name),
+                                new XElement("td", emp.Age),
+                                new XElement("td", emp.Salary),
+                                new XElement("td", emp.Metric.Rating),
+                                new XElement("td", emp.Metric.Team.ToString())
+                            )
+                        )
+                    )
+                )
+            )
+        );
+
+        doc.Save(path);
+        Console.WriteLine($"Wygenerowano HTML do: {path}");
+    }
+
     public void SerializeToXml(List<Employee> employees, string path)
     {
         XmlSerializer serializer = new XmlSerializer(typeof(List<Employee>));

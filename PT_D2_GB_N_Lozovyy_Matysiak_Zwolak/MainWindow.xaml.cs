@@ -304,6 +304,27 @@ namespace PT_D2_GB_N_Lozovyy_Matysiak_Zwolak
             }
         }
 
+        private void GenerateHtmlClick(object sender, RoutedEventArgs e)
+        {
+            if (!_employeeList.Any())
+            {
+                MessageBox.Show("Najpierw wygeneruj dane!");
+                return;
+            }
+
+            string path = "employees.html";
+            _dataService.GenerateHtmlTable(_flattenList, path);
+            
+            try
+            {
+                Process.Start(new ProcessStartInfo(path) { UseShellExecute = true });
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Nie udało się otworzyć pliku HTML: {ex.Message}");
+            }
+        }
+
         private void ExitClick(object sender, RoutedEventArgs e)
         {
             Close();
