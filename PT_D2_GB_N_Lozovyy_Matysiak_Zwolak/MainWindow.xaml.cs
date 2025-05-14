@@ -54,7 +54,7 @@ namespace PT_D2_GB_N_Lozovyy_Matysiak_Zwolak
             int depth = 3;
             
             List<Employee> ceos = new List<Employee>();
-            for (int i = 0; i < 50; i++)
+            for (int i = 0; i < 1; i++)
             {
                 ceos.Add(EmployeeGenerator.GenerateCeoEmployee(subordinates, depth));
             }
@@ -180,7 +180,7 @@ namespace PT_D2_GB_N_Lozovyy_Matysiak_Zwolak
             Console.WriteLine("Query 1 Results:");
             foreach (var item in _lastProjectionResult)
             {
-                Console.WriteLine($"SUM_OF: {item.SUM_OF}, UPPERCASE: {item.UPPERCASE}");
+                Console.WriteLine($"SUM_OF: {item.SUM_OF:F2}, UPPERCASE: {item.UPPERCASE}");
             }
         }
 
@@ -227,19 +227,10 @@ namespace PT_D2_GB_N_Lozovyy_Matysiak_Zwolak
         private void UniqueValues_Click(object sender, RoutedEventArgs e)
         {
             string path = "data.xml";
+        //    string xpath = "//Age[not(. = preceding::Age) and not(. = following::Age)]";
+            string xpath = "//Age[not(. = preceding::Age) and not(. = following::Age)]/parent::Employee\n";
 
-            string xpath = "//Employee/Metric/Rating";
-            var uniqueValues = _dataService.GetUniqueValuesFromXml(path, xpath);
-            
-            if (uniqueValues.Any())
-            {
-                Console.WriteLine("XPath: " + xpath);
-                Console.WriteLine("znaleziono unikalne wartosci: ");
-                foreach (var value in uniqueValues)
-                {
-                    Console.WriteLine(value);
-                }
-            }
+            _dataService.GetUniqueValuesFromXml(path, xpath);
         }
 
         private void Deserialize_Click(object sender, RoutedEventArgs e)

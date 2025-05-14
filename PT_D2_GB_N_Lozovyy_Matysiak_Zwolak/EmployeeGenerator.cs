@@ -32,7 +32,7 @@ namespace PT_D2_GB_N_Lozovyy_Matysiak_Zwolak
 
             int idx = rnd.Next(teams.Length);
             Team team = (Team)teams.GetValue(idx);
-            return new EmployeeMetrics(rating, team);
+            return new EmployeeMetrics(rating, team, perf);
         }
         
         public static Employee GenerateCeoEmployee(int subordinatesNumber, int depth)
