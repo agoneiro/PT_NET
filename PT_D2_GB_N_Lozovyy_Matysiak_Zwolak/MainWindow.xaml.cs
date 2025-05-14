@@ -82,7 +82,8 @@ namespace PT_D2_GB_N_Lozovyy_Matysiak_Zwolak
 
         private string GetEmployeeDetails(Employee emp, string indent = "")
         {
-            var details = $"{indent}{emp.Name} (ID: {emp.Id}, Age: {emp.Age}, Salary: {emp.Salary}, Rating: {emp.Metric.Rating} Team: {emp.Metric.Team}\n";
+            var details = $"{indent}{emp.Name} (ID: {emp.Id}, Age: {emp.Age}, Salary: {emp.Salary}, " +
+                $" Rating: {emp.Metric.Rating} Team: {emp.Metric.Team}, Perf: {emp.Metric.PerformanceScore:F2}\n";
 
             foreach (var subordinate in emp.Subordinates)
             {
@@ -205,7 +206,7 @@ namespace PT_D2_GB_N_Lozovyy_Matysiak_Zwolak
                 });
 
             Console.WriteLine("Query 2 Grouping:");
-            TextBlockResults.Text = "Query 2 Grouping:";
+            TextBlockResults.Text = "Query 2 Grouping:\n";
             foreach (var group in grouped)
             {
                 Console.WriteLine($"Team: {group.Team}, Avg SUM_OF: {group.Average:F2}");
@@ -233,7 +234,6 @@ namespace PT_D2_GB_N_Lozovyy_Matysiak_Zwolak
         private void UniqueValues_Click(object sender, RoutedEventArgs e)
         {
             string path = "data.xml";
-        //    string xpath = "//Age[not(. = preceding::Age) and not(. = following::Age)]";
             string xpath = "//Age[not(. = preceding::Age) and not(. = following::Age)]/parent::Employee\n";
 
             TextBlockResults.Text = _dataService.GetUniqueValuesFromXml(path, xpath);
