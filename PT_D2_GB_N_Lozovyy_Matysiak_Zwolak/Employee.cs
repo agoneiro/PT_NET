@@ -4,21 +4,31 @@ using System.Collections.ObjectModel;
 using System.Linq;
 using System.Text;
 using System.Windows.Controls;
+using System.Xml.Serialization;
 
 namespace PT_D2_GB_N_Lozovyy_Matysiak_Zwolak
 {  
+    [Serializable]
     public class Employee : IComparable<Employee> 
     {
         private static int _nextId = 0;
 
+        [XmlIgnore]
+        public int Id { get; set;  }
+        
         public string Name { get; set; }
         public int Age { get; set; }
         public double Salary { get; set; }
+        
+        [XmlArray("Subordinates")]
+        [XmlArrayItem("Employee")]
         public ObservableCollection<Employee> Subordinates { get; set; }
-        public int Id { get; }
+        
+        [XmlIgnore]
         public ContextMenu ContextMenu { get; set; }
+        public EmployeeMetrics Metric { get; set; }
        
-        public Employee(string name, int age, double salary, ICollection<Employee>? subordinates = null)
+        public Employee(string name, int age, double salary, ICollection<Employee>? subordinates = null, EmployeeMetrics? metric = null)
         {
             Name = name;
             Age = age;
@@ -26,6 +36,18 @@ namespace PT_D2_GB_N_Lozovyy_Matysiak_Zwolak
             Subordinates = new ObservableCollection<Employee>();
             Id = _nextId++;
             ContextMenu = new ContextMenu();
+            Metric = metric ?? new EmployeeMetrics();
+        }
+
+        public Employee()
+        {
+            Name = "";
+            Age = 0;
+            Salary = 0;
+            Subordinates = new ObservableCollection<Employee>();
+            ContextMenu = new ContextMenu();
+            Metric = new EmployeeMetrics();
+            Id = _nextId++;
         }
 
         public void AddSubordinate(Employee subordinate)
