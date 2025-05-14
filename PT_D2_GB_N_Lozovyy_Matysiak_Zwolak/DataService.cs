@@ -10,32 +10,43 @@ namespace PT_D2_GB_N_Lozovyy_Matysiak_Zwolak;
 
 public class DataService
 {
-    public void GenerateHtmlTable(List<Employee> employees, string path)
+    public void GenerateXhtmlTable(List<Employee> employees, string path)
     {
+        XNamespace xhtml = "http://www.w3.org/1999/xhtml";
+        
         var doc = new XDocument(
-            new XDocumentType("html", null, null, null),
-            new XElement("html",
-                new XElement("head",
-                    new XElement("title", "Employee List")),
-                new XElement("body",
-                    new XElement("table", new XAttribute("border", "1"),
-                        new XElement("thead",
-                            new XElement("tr",
-                                new XElement("th", "ID"),
-                                new XElement("th", "Name"),
-                                new XElement("th", "Age"),
-                                new XElement("th", "Salary"),
-                                new XElement("th", "Rating"),
-                                new XElement("th", "Team"))),
-                        new XElement("tbody",
+            new XDocumentType("html", "-//W3C//DTD XHTML 1.0 Strict//EN", 
+                "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd", null),
+            new XElement(xhtml + "html",
+                new XAttribute("xmlns", xhtml.NamespaceName),
+                new XElement(xhtml + "head",
+                    new XElement(xhtml + "title", "Employee List"),
+                    new XElement(xhtml + "meta",
+                        new XAttribute("http-equiv", "Content-Type"),
+                        new XAttribute("content", "application/xhtml+xml; charset=utf-8"))
+                ),
+                new XElement(xhtml + "body",
+                    new XElement(xhtml + "table",
+                        new XAttribute("border", "1"),
+                        new XElement(xhtml + "thead",
+                            new XElement(xhtml + "tr",
+                                new XElement(xhtml + "th", "ID"),
+                                new XElement(xhtml + "th", "Name"),
+                                new XElement(xhtml + "th", "Age"),
+                                new XElement(xhtml + "th", "Salary"),
+                                new XElement(xhtml + "th", "Rating"),
+                                new XElement(xhtml + "th", "Team")
+                            )
+                        ),
+                        new XElement(xhtml + "tbody",
                             from emp in employees
-                            select new XElement("tr",
-                                new XElement("td", emp.Id),
-                                new XElement("td", emp.Name),
-                                new XElement("td", emp.Age),
-                                new XElement("td", emp.Salary),
-                                new XElement("td", emp.Metric.Rating),
-                                new XElement("td", emp.Metric.Team.ToString())
+                            select new XElement(xhtml + "tr",
+                                new XElement(xhtml + "td", emp.Id),
+                                new XElement(xhtml + "td", emp.Name),
+                                new XElement(xhtml + "td", emp.Age),
+                                new XElement(xhtml + "td", emp.Salary),
+                                new XElement(xhtml + "td", emp.Metric.Rating),
+                                new XElement(xhtml + "td", emp.Metric.Team.ToString())
                             )
                         )
                     )
@@ -44,7 +55,7 @@ public class DataService
         );
 
         doc.Save(path);
-        Console.WriteLine($"Wygenerowano HTML do: {path}");
+        Console.WriteLine($"Wygenerowano XHTML do: {path}");
     }
 
     public void SerializeToXml(List<Employee> employees, string path)

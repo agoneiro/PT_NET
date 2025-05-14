@@ -295,7 +295,7 @@ namespace PT_D2_GB_N_Lozovyy_Matysiak_Zwolak
             }
         }
 
-        private void GenerateHtmlClick(object sender, RoutedEventArgs e)
+        private void GenerateXhtmlClick(object sender, RoutedEventArgs e)
         {
             if (!_employeeList.Any())
             {
@@ -303,8 +303,8 @@ namespace PT_D2_GB_N_Lozovyy_Matysiak_Zwolak
                 return;
             }
 
-            string path = "employees.html";
-            _dataService.GenerateHtmlTable(_flattenList, path);
+            string path = "employees.xhtml"; ;
+            _dataService.GenerateXhtmlTable(_flattenList, path);
             
             try
             {
@@ -312,7 +312,7 @@ namespace PT_D2_GB_N_Lozovyy_Matysiak_Zwolak
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Nie udało się otworzyć pliku HTML: {ex.Message}");
+                MessageBox.Show($"Nie udało się otworzyć pliku XHTML: {ex.Message}");
             }
         }
 
