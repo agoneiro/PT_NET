@@ -164,6 +164,7 @@ namespace PT_D2_GB_N_Lozovyy_Matysiak_Zwolak
             if (!_employeeList.Any())
             {
                 Console.WriteLine("Lista pracowników jest pusta.");
+                TextBlockResults.Text = "Lista pracowników jest pusta.\n";
                 return;
             }
 
@@ -178,9 +179,11 @@ namespace PT_D2_GB_N_Lozovyy_Matysiak_Zwolak
                 .ToList();
 
             Console.WriteLine("Query 1 Results:");
+            TextBlockResults.Text = "Query 1 Results:\n";
             foreach (var item in _lastProjectionResult)
             {
                 Console.WriteLine($"SUM_OF: {item.SUM_OF:F2}, UPPERCASE: {item.UPPERCASE}");
+                TextBlockResults.Text += $"SUM_OF: {item.SUM_OF:F2}, UPPERCASE: {item.UPPERCASE}\n";
             }
         }
 
@@ -189,6 +192,7 @@ namespace PT_D2_GB_N_Lozovyy_Matysiak_Zwolak
             if (_lastProjectionResult == null)
             {
                 Console.WriteLine("Brak danych z Query 1");
+                TextBlockResults.Text =  "Brak danych z Query 1";
                 return;
             }
 
@@ -201,9 +205,11 @@ namespace PT_D2_GB_N_Lozovyy_Matysiak_Zwolak
                 });
 
             Console.WriteLine("Query 2 Grouping:");
+            TextBlockResults.Text = "Query 2 Grouping:";
             foreach (var group in grouped)
             {
                 Console.WriteLine($"Team: {group.Team}, Avg SUM_OF: {group.Average:F2}");
+                TextBlockResults.Text += $"Team: {group.Team}, Avg SUM_OF: {group.Average:F2}\n";
             }
         }
         
@@ -230,7 +236,7 @@ namespace PT_D2_GB_N_Lozovyy_Matysiak_Zwolak
         //    string xpath = "//Age[not(. = preceding::Age) and not(. = following::Age)]";
             string xpath = "//Age[not(. = preceding::Age) and not(. = following::Age)]/parent::Employee\n";
 
-            _dataService.GetUniqueValuesFromXml(path, xpath);
+            TextBlockResults.Text = _dataService.GetUniqueValuesFromXml(path, xpath);
         }
 
         private void Deserialize_Click(object sender, RoutedEventArgs e)

@@ -40,6 +40,10 @@
             <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
                 <StackPanel>
                     <TextBlock x:Name="TextBlockDetails" TextWrapping="Wrap"/>
+                    
+                    <Separator Margin="0,10"/>
+                    
+                    <TextBlock x:Name="TextBlockResults" TextWrapping="Wrap"/>
                 </StackPanel>
             </ScrollViewer>
 

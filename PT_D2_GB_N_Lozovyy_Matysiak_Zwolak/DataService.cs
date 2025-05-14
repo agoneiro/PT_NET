@@ -101,8 +101,9 @@ public class DataService
         }
     }
 
-    public void GetUniqueValuesFromXml(string path, string xpath)
+    public string GetUniqueValuesFromXml(string path, string xpath)
     {
+        string result = "";
         try
         {
             var doc = new XmlDocument();
@@ -112,16 +113,18 @@ public class DataService
             if (nodes == null || nodes.Count == 0)
             {
                 Console.WriteLine("nie znaleziono zadnych nodow XPath");
-                return;
+                return "nie znaleziono zadnych nodow XPath";
             }
 
+            Console.WriteLine("znaleziono unikalne wartosci: ");
+            result = "znaleziono unikalne wartosci\n";
             foreach (XmlNode node in nodes)
             {
                 var name = node.SelectSingleNode("Name")?.InnerText;
                 var age = node.SelectSingleNode("Age")?.InnerText;
-
-                Console.WriteLine("znaleziono unikalne wartosci: ");
+                
                 Console.WriteLine($"Employee: {name}, Age: {age}");
+                result += $"Employee: {name}, Age: {age}\n";
             }
 
         }
@@ -129,5 +132,7 @@ public class DataService
         {
             Console.WriteLine($"Error XML: {ex.Message}");
         }
+
+        return result;
     }
 }
