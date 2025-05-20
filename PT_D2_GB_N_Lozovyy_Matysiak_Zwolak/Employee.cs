@@ -5,28 +5,112 @@ using System.Linq;
 using System.Text;
 using System.Windows.Controls;
 using System.Xml.Serialization;
+using System.ComponentModel;
 
 namespace PT_D2_GB_N_Lozovyy_Matysiak_Zwolak
 {  
     [Serializable]
-    public class Employee : IComparable<Employee> 
+    public class Employee : IComparable<Employee>, INotifyPropertyChanged
     {
         private static int _nextId = 0;
+        
+        public event PropertyChangedEventHandler? PropertyChanged;
 
+        protected void OnPropertyChanged(string propertyName)
+        {
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+        }
+        
+        
+        private int _id;
         [XmlIgnore]
-        public int Id { get; set;  }
+        public int Id
+        {
+            get => _id;
+            set
+            {
+                if (_id != value)
+                {
+                    _id = value;
+                    OnPropertyChanged(nameof(Id));
+                }
+            }
+        }
         
-        public string Name { get; set; }
-        public int Age { get; set; }
-        public double Salary { get; set; }
+        private string _name = "";
+        public string Name
+        {
+            get => _name;
+            set
+            {
+                if (_name != value)
+                {
+                    _name = value;
+                    OnPropertyChanged(nameof(Name));
+                }
+            }
+        }
+
+        private int _age;
+        public int Age
+        {
+            get => _age;
+            set
+            {
+                if (_age != value)
+                {
+                    _age = value;
+                    OnPropertyChanged(nameof(Age));
+                }
+            }
+        }
+
+        private double _salary;
+        public double Salary
+        {
+            get => _salary;
+            set
+            {
+                if (_salary != value)
+                {
+                    _salary = value;
+                    OnPropertyChanged(nameof(Salary));
+                }
+            }
+        }
         
+        private ObservableCollection<Employee> _subordinates = new();
         [XmlArray("Subordinates")]
         [XmlArrayItem("Employee")]
-        public ObservableCollection<Employee> Subordinates { get; set; }
+        public ObservableCollection<Employee> Subordinates
+        {
+            get => _subordinates;
+            set
+            {
+                if (_subordinates != value)
+                {
+                    _subordinates = value;
+                    OnPropertyChanged(nameof(Subordinates));
+                }
+            }
+        }
         
         [XmlIgnore]
         public ContextMenu ContextMenu { get; set; }
-        public EmployeeMetrics Metric { get; set; }
+        
+        private EmployeeMetrics _metric = new();
+        public EmployeeMetrics Metric
+        {
+            get => _metric;
+            set
+            {
+                if (_metric != value)
+                {
+                    _metric = value;
+                    OnPropertyChanged(nameof(Metric));
+                }
+            }
+        }
        
         public Employee(string name, int age, double salary, ICollection<Employee>? subordinates = null, EmployeeMetrics? metric = null)
         {
