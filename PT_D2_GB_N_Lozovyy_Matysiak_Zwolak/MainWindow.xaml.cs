@@ -464,5 +464,79 @@ namespace PT_D2_GB_N_Lozovyy_Matysiak_Zwolak
         {
             Close();
         }
+
+        private void TestSortingClick(object sender, RoutedEventArgs e)
+        {
+            if (!FlatEmployees.Any())
+            {
+                Console.WriteLine("Brak danych do sortowania.");
+                return;
+            }
+
+           // robimy sortable zeby dalo sie sortowac
+            var sortable = new SortableCollection<Employee>();
+            foreach (var emp in FlatEmployees)
+                sortable.Add(emp);
+
+            try
+            {
+                //sortowanie po wieku
+                sortable.SortBy<int>("Age");
+
+                // wyniki narazie w konsoli
+                Console.WriteLine("Pracownicy posortowani po wieku:");
+                foreach (var emp in sortable)
+                {
+                    Console.WriteLine($"ID: {emp.Id}, Imię: {emp.Name}, Wiek: {emp.Age}");
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Błąd podczas sortowania: {ex.Message}");
+            }
+        }
+
+        private void TestSearchClick(object sender, RoutedEventArgs e) {
+            if (!FlatEmployees.Any())
+            {
+                Console.WriteLine("Brak danych do wyszukiwania.");
+                return;
+            }
+
+            string query = Microsoft.VisualBasic.Interaction.InputBox(
+                "Podaj wiek (liczba) lub fragment imienia:",
+                "Test wyszukiwania", "");
+
+            if (string.IsNullOrWhiteSpace(query))
+            {
+                Console.WriteLine("Pusta fraza.");
+                return;
+            }
+
+            var results = new List<Employee>();
+
+            if (int.TryParse(query, out int age))
+            {
+                //int 
+                results = FlatEmployees.Where(emp => emp.Age == age).ToList();
+                Console.WriteLine($"Wyniki dla wieku = {age}:");
+            }
+            else
+            {
+                // string
+                results = FlatEmployees.Where(emp => emp.Name.Contains(query, StringComparison.OrdinalIgnoreCase)).ToList();
+                Console.WriteLine($"Wyniki dla imienia zawierającego \"{query}\":");
+            }
+
+            foreach (var emp in results)
+            {
+                Console.WriteLine($"ID: {emp.Id}, Imię: {emp.Name}, Wiek: {emp.Age}, Zespół: {emp.Metric.Team}");
+            }
+
+            if (!results.Any())
+            {
+                Console.WriteLine("Brak wyników.");
+            }
+        }
     }
 }
