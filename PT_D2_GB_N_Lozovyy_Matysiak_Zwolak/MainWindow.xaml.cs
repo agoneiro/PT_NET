@@ -161,19 +161,63 @@ namespace PT_D2_GB_N_Lozovyy_Matysiak_Zwolak
 
         }
         
-        private void SearchTextBox_TextChanged(object sender, TextChangedEventArgs e)
+        private void SearchPropertyComboBox_GotFocus(object sender, RoutedEventArgs e)
         {
-            string query = SearchTextBox.Text.ToLower();
-            
+            if (SearchPropertyComboBox.Items.Count == 0)
+            {
+                var properties = typeof(Employee).GetProperties()
+                    .Where(p => p.PropertyType == typeof(string) || p.PropertyType == typeof(int))
+                    .Select(p => p.Name)
+                    .OrderBy(p => p);
+                
+                foreach (var prop in properties)
+                {
+                    SearchPropertyComboBox.Items.Add(prop);
+                }
+                SearchPropertyComboBox.SelectedIndex = 0;
+            }
+        }
+
+        private void SearchValueTextBox_GotFocus(object sender, RoutedEventArgs e)
+        {
+            if (SearchValueTextBox.Text == "Wpisz wartość...")
+            {
+                SearchValueTextBox.Text = "";
+                SearchValueTextBox.Foreground = Brushes.Black;
+            }
+        }
+
+        private void SearchButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (SearchPropertyComboBox.SelectedItem == null || string.IsNullOrEmpty(SearchValueTextBox.Text))
+                return;
+
+            string propertyName = SearchPropertyComboBox.SelectedItem.ToString();
+            string searchValue = SearchValueTextBox.Text;
+
             _flatEmployeesView.Filter = emp =>
             {
                 if (emp is Employee employee)
                 {
-                    return string.IsNullOrEmpty(query) || employee.Name.ToLower().Contains(query);
+                    var prop = employee.GetType().GetProperty(propertyName);
+                    if (prop != null)
+                    {
+                        var value = prop.GetValue(employee);
+                        if (value != null)
+                        {
+                            return value.ToString().IndexOf(searchValue, StringComparison.OrdinalIgnoreCase) >= 0;
+                        }
+                    }
                 }
                 return false;
             };
 
+            _flatEmployeesView.Refresh();
+        }
+
+        private void SearchPropertyComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            _flatEmployeesView.Filter = null;
             _flatEmployeesView.Refresh();
         }
         

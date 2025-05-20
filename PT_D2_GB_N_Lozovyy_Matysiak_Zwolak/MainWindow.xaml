@@ -50,9 +50,19 @@
 
             <!-- DataGrid - Pełna szerokość, cała druga linia -->
             <StackPanel Grid.ColumnSpan="2" Grid.Row="1" Grid.Column="0" Margin="10">
-                <TextBox x:Name="SearchTextBox" Width="300" Height="30" Margin="0,0,0,10"
-                         TextChanged="SearchTextBox_TextChanged"
-                         Foreground="Gray"/>
+                <ToolBarTray>
+                    <ToolBar>
+                        <ComboBox x:Name="SearchPropertyComboBox" Width="150" Margin="5"
+                                IsEditable="False" 
+                                SelectionChanged="SearchPropertyComboBox_SelectionChanged"
+                                GotFocus="SearchPropertyComboBox_GotFocus"/>
+                        <TextBox x:Name="SearchValueTextBox" Width="200" Margin="5"
+                               Foreground="Gray" 
+                               Text="Wpisz wartość..."
+                               GotFocus="SearchValueTextBox_GotFocus"/>
+                        <Button Content="Szukaj" Click="SearchButton_Click" Margin="5"/>
+                    </ToolBar>
+                </ToolBarTray>
                 
                 <DataGrid x:Name="EmployeeDataGrid" 
                           AutoGenerateColumns="False"
