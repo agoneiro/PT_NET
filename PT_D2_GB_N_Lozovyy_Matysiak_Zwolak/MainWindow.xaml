@@ -5,28 +5,32 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:PT_D2_GB_N_Lozovyy_Matysiak_Zwolak"
         mc:Ignorable="d"
-        Title="MainWindow" Height="450" Width="800">
+        Title="MainWindow" Height="500" Width="900">
+    
     <DockPanel>
-        <!-- Menu u góry -->
         <Menu DockPanel.Dock="Top">
             <MenuItem Header="Application">
-                <MenuItem Name="GenerateData" Header="Generate data" Click="GenerateDataClick"/>
-                <MenuItem Name="Version" Header="Version" Click="VersionClick" />
- 
+                <MenuItem Name="GenerateData" Header="Generate Data" Click="GenerateDataClick"/>
+                <MenuItem Name="Version" Header="Version" Click="VersionClick"/>
                 <MenuItem Name="GenerateXhtml" Header="Generate XHTML Table" Click="GenerateXhtmlClick"/>
                 <MenuItem Name="Exit" Header="Exit" Click="ExitClick"/>
             </MenuItem>
         </Menu>
-
-        <!-- Główna zawartość okna -->
+        
         <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="2*" />
+                <RowDefinition Height="3*" />
+            </Grid.RowDefinitions>
+
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="2*" />
+                <ColumnDefinition Width="3*" />
             </Grid.ColumnDefinitions>
             
-            <TreeView Grid.Column="0"
+            <TreeView Grid.Column="0" Grid.Row="0"
                       Name="EmployeeTreeView"
+                      ItemsSource="{Binding Employees}"
                       PreviewMouseRightButtonDown="EmployeeTreeView_PreviewMouseRightButtonDown"
                       SelectedItemChanged="EmployeeTreeView_SelectedItemChanged">
                 <TreeView.ItemTemplate>
@@ -36,17 +40,54 @@
                 </TreeView.ItemTemplate>
             </TreeView>
             
-            <!-- Wyświetlanie rekurencyjne zawartości aktualnego obiektu -->
-            <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
+            <ScrollViewer Grid.Column="1" Grid.Row="0" VerticalScrollBarVisibility="Auto" Margin="10">
                 <StackPanel>
-                    <TextBlock x:Name="TextBlockDetails" TextWrapping="Wrap"/>
-                    
+                    <TextBlock x:Name="TextBlockDetails" Text="{Binding EmployeeDetails}" TextWrapping="Wrap"/>
                     <Separator Margin="0,10"/>
-                    
                     <TextBlock x:Name="TextBlockResults" TextWrapping="Wrap"/>
                 </StackPanel>
             </ScrollViewer>
 
+            <!-- DataGrid - Pełna szerokość, cała druga linia -->
+            <StackPanel Grid.ColumnSpan="2" Grid.Row="1" Grid.Column="0" Margin="10">
+                <ToolBarTray>
+                    <ToolBar>
+                        <ComboBox x:Name="SearchPropertyComboBox" Width="150" Margin="5"
+                                IsEditable="False" 
+                                SelectionChanged="SearchPropertyComboBox_SelectionChanged"
+                                GotFocus="SearchPropertyComboBox_GotFocus"/>
+                        <TextBox x:Name="SearchValueTextBox" Width="200" Margin="5"
+                               Foreground="Gray" 
+                               Text="Wpisz wartość..."
+                               GotFocus="SearchValueTextBox_GotFocus"/>
+                        <Button Content="Szukaj" Click="SearchButton_Click" Margin="5"/>
+                    </ToolBar>
+                </ToolBarTray>
+                
+                <DataGrid x:Name="EmployeeDataGrid" 
+                          AutoGenerateColumns="False"
+                          ItemsSource="{Binding FlatEmployees, UpdateSourceTrigger=PropertyChanged}"
+                          SelectedItem="{Binding SelectedEmployee, Mode=TwoWay}"
+                          IsReadOnly="False"
+                          CanUserAddRows="True"
+                          CanUserDeleteRows="True"
+                          Margin="10"
+                          SelectionUnit="FullRow"
+                          SelectionMode="Single"
+                          MaxHeight="400">
+    
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="50"/>
+                        <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="150"/>
+                        <DataGridTextColumn Header="Age" Binding="{Binding Age}" Width="50"/>
+                        <DataGridTextColumn Header="Salary" Binding="{Binding Salary}" Width="100"/>
+                        <DataGridTextColumn Header="Rating" Binding="{Binding Metric.Rating}" Width="50"/>
+                        <DataGridTextColumn Header="Performance" Binding="{Binding Metric.PerformanceScore}" Width="100"/>
+                        <DataGridTextColumn Header="Team" Binding="{Binding Metric.Team}" Width="150"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+
+            </StackPanel>
         </Grid>
     </DockPanel>
 </Window>

@@ -7,6 +7,7 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Collections.Generic;
 using System;
+using System.Windows.Data;
 
 namespace PT_D2_GB_N_Lozovyy_Matysiak_Zwolak
 {
@@ -15,9 +16,50 @@ namespace PT_D2_GB_N_Lozovyy_Matysiak_Zwolak
     /// </summary>
     public partial class MainWindow : Window, INotifyPropertyChanged
     {
+        public event PropertyChangedEventHandler? PropertyChanged;
+        private void OnPropertyChanged(string propertyName)
+        {
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+        }
+        
         private DataService _dataService = new DataService();
-        private List<Employee> _employeeList = new List<Employee>();
-        private List<Employee> _flattenList = new List<Employee>();
+        
+        private string _employeeDetails = "";
+        public string EmployeeDetails
+        {
+            get => _employeeDetails;
+            set
+            {
+                _employeeDetails = value;
+                OnPropertyChanged(nameof(EmployeeDetails));
+            }
+        }
+
+        private ObservableCollection<Employee> _employees = new ObservableCollection<Employee>();
+        public ObservableCollection<Employee> Employees
+        {
+            get => _employees;
+            set
+            {
+                _employees = value;
+                OnPropertyChanged(nameof(Employees));
+                FlatEmployees = new ObservableCollection<Employee>(Flatten(Employees.ToList()));
+                EmployeeDetails = SelectedEmployee != null ? GetEmployeeDetails(SelectedEmployee) : "";
+            }
+        }
+        
+        private ObservableCollection<Employee> _flatEmployees = new ObservableCollection<Employee>();
+        public ObservableCollection<Employee> FlatEmployees
+        {
+            get => _flatEmployees;
+            set
+            {
+                _flatEmployees = value;
+                OnPropertyChanged(nameof(FlatEmployees));
+                FlatEmployeesChanges();
+                EmployeeDetails = SelectedEmployee != null ? GetEmployeeDetails(SelectedEmployee) : "";
+            }
+        }
         
         private Employee? _selectedEmployee;
         public Employee? SelectedEmployee
@@ -27,41 +69,156 @@ namespace PT_D2_GB_N_Lozovyy_Matysiak_Zwolak
             {
                 _selectedEmployee = value;
                 OnPropertyChanged(nameof(SelectedEmployee));
+                EmployeeDetails = value != null ? GetEmployeeDetails(value) : "";
             }
         }
+
+        private ICollectionView _flatEmployeesView;
         
         public MainWindow()
         {
             InitializeComponent();
-            
+            Employees = new ObservableCollection<Employee>();
+            _flatEmployeesView = CollectionViewSource.GetDefaultView(FlatEmployees);
+            EmployeeDataGrid.ItemsSource = _flatEmployeesView;
+            DataContext = this;
+        }
+
+        private void FlatEmployeesChanges()
+        {
+            FlatEmployees.CollectionChanged += (sender, e) =>
+            {
+                if (e.Action == System.Collections.Specialized.NotifyCollectionChangedAction.Add)
+                {
+                    foreach (Employee emp in e.NewItems!)
+                    {
+                        if (!EmployeeExists(emp.Id, Employees))
+                        {
+                            Employees.Add(emp);
+                        }
+                    }
+                }
+                if (e.Action == System.Collections.Specialized.NotifyCollectionChangedAction.Remove)
+                {
+                    foreach (Employee emp in e.OldItems!)
+                    {
+                        if (Employees.Contains(emp))
+                        {
+                            Employees.Remove(emp);
+                        }
+                        else
+                        {
+                            foreach (var root in Employees)
+                            {
+                                if (EmployeeGenerator.RemoveEmployeeById(root, emp.Id))
+                                {
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                }
+                
+                OnPropertyChanged(nameof(Employees));
+                OnPropertyChanged(nameof(FlatEmployees));
+            };
         }
         
-        public event PropertyChangedEventHandler? PropertyChanged;
-        private void OnPropertyChanged(string propertyName)
+        private bool EmployeeExists(int id, IEnumerable<Employee> list)
         {
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            foreach (var emp in list)
+            {
+                if (emp.Id == id)
+                    return true;
+
+                if (EmployeeExists(id, emp.Subordinates))
+                    return true;
+            }
+            return false;
         }
-        
-        private void VersionClick(object sender, RoutedEventArgs e)
-        {
-            VersionWindow versionWindow = new VersionWindow();
-            versionWindow.Show(); 
-        }
+
         
         private void GenerateDataClick(object sender, RoutedEventArgs e)
         {
+            Employees.Clear();
             int subordinates = 3;
             int depth = 3;
             
             List<Employee> ceos = new List<Employee>();
-            for (int i = 0; i < 1; i++)
+            for (int i = 0; i < 5; i++)
             {
                 ceos.Add(EmployeeGenerator.GenerateCeoEmployee(subordinates, depth));
             }
             
-            EmployeeTreeView.ItemsSource = new ObservableCollection<Employee>(ceos);
-            _employeeList = ceos;
-            _flattenList = Flatten(ceos);
+            foreach (var ceo in ceos)
+            {
+                Employees.Add(ceo);
+            }
+
+            FlatEmployees = new ObservableCollection<Employee>(Flatten(Employees));
+            _flatEmployeesView = CollectionViewSource.GetDefaultView(FlatEmployees);
+            EmployeeDataGrid.ItemsSource = _flatEmployeesView;
+
+        }
+        
+        private void SearchPropertyComboBox_GotFocus(object sender, RoutedEventArgs e)
+        {
+            if (SearchPropertyComboBox.Items.Count == 0)
+            {
+                var properties = typeof(Employee).GetProperties()
+                    .Where(p => p.PropertyType == typeof(string) || p.PropertyType == typeof(int))
+                    .Select(p => p.Name)
+                    .OrderBy(p => p);
+                
+                foreach (var prop in properties)
+                {
+                    SearchPropertyComboBox.Items.Add(prop);
+                }
+                SearchPropertyComboBox.SelectedIndex = 0;
+            }
+        }
+
+        private void SearchValueTextBox_GotFocus(object sender, RoutedEventArgs e)
+        {
+            if (SearchValueTextBox.Text == "Wpisz wartość...")
+            {
+                SearchValueTextBox.Text = "";
+                SearchValueTextBox.Foreground = Brushes.Black;
+            }
+        }
+
+        private void SearchButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (SearchPropertyComboBox.SelectedItem == null || string.IsNullOrEmpty(SearchValueTextBox.Text))
+                return;
+
+            string propertyName = SearchPropertyComboBox.SelectedItem.ToString();
+            string searchValue = SearchValueTextBox.Text;
+
+            _flatEmployeesView.Filter = emp =>
+            {
+                if (emp is Employee employee)
+                {
+                    var prop = employee.GetType().GetProperty(propertyName);
+                    if (prop != null)
+                    {
+                        var value = prop.GetValue(employee);
+                        if (value != null)
+                        {
+                            return value.ToString().IndexOf(searchValue, StringComparison.OrdinalIgnoreCase) >= 0;
+                        }
+                    }
+                }
+                return false;
+            };
+
+            _flatEmployeesView.Refresh();
+        }
+
+        private void SearchPropertyComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            _flatEmployeesView.Filter = null;
+            _flatEmployeesView.Refresh();
         }
         
         private void EmployeeTreeView_SelectedItemChanged(object sender, RoutedPropertyChangedEventArgs<object> e)
@@ -69,14 +226,12 @@ namespace PT_D2_GB_N_Lozovyy_Matysiak_Zwolak
             if (e.NewValue is Employee emp)
             {
                 SelectedEmployee = emp;
-                DataContext = this;
-                TextBlockDetails.Text = GetEmployeeDetails(emp);
+                EmployeeDetails = GetEmployeeDetails(emp);
             }
             else
             {
                 SelectedEmployee = null;
-                DataContext = this;
-                TextBlockDetails.Text = "";
+                EmployeeDetails = "";
             }
         }
 
@@ -162,14 +317,14 @@ namespace PT_D2_GB_N_Lozovyy_Matysiak_Zwolak
 
         private void Query1_Click(object sender, RoutedEventArgs e)
         {
-            if (!_employeeList.Any())
+            if (!Employees.Any())
             {
                 Console.WriteLine("Lista pracowników jest pusta.");
                 TextBlockResults.Text = "Lista pracowników jest pusta.\n";
                 return;
             }
 
-            _lastProjectionResult = _flattenList
+            _lastProjectionResult = FlatEmployees.ToList()
                 .Where(emp => emp.Id % 2 == 1)
                 .Select(emp => new
                 {
@@ -228,7 +383,7 @@ namespace PT_D2_GB_N_Lozovyy_Matysiak_Zwolak
         private void Serialize_Click(object sender, RoutedEventArgs e)
         {
             string path = "data.xml";
-            _dataService.SerializeToXml(_employeeList, path);
+            _dataService.SerializeToXml(Employees.ToList(), path);
         }
 
         private void UniqueValues_Click(object sender, RoutedEventArgs e)
@@ -242,17 +397,25 @@ namespace PT_D2_GB_N_Lozovyy_Matysiak_Zwolak
         private void Deserialize_Click(object sender, RoutedEventArgs e)
         {
             string path = "data.xml";
-            _employeeList = _dataService.DeserializeFromXml(path);
+            var deserializedList = _dataService.DeserializeFromXml(path);
             
-            if (_employeeList.Any())
+            if (deserializedList.Any())
             {
-                EmployeeTreeView.ItemsSource = new ObservableCollection<Employee>(_employeeList);
-                _flattenList = Flatten(_employeeList);
+                Employees.Clear();
+                foreach (var emp in deserializedList)
+                {
+                    Employees.Add(emp);
+                }
             }
             else
             {
-                EmployeeTreeView.ItemsSource = null;
+                Employees.Clear();
             }
+            
+            FlatEmployees = new ObservableCollection<Employee>(Flatten(Employees));
+            _flatEmployeesView = CollectionViewSource.GetDefaultView(FlatEmployees);
+            EmployeeDataGrid.ItemsSource = _flatEmployeesView;
+
         }
         
         private void CreateMenuItem_Click(object sender, RoutedEventArgs e)
@@ -270,8 +433,12 @@ namespace PT_D2_GB_N_Lozovyy_Matysiak_Zwolak
                 
                 if (SelectedEmployee != null)
                 {
-                    TextBlockDetails.Text = GetEmployeeDetails(SelectedEmployee);
+                    EmployeeDetails = GetEmployeeDetails(SelectedEmployee);
                 }
+                
+                FlatEmployees = new ObservableCollection<Employee>(Flatten(Employees));
+                _flatEmployeesView = CollectionViewSource.GetDefaultView(FlatEmployees);
+                EmployeeDataGrid.ItemsSource = _flatEmployeesView;
             }
         }
 
@@ -282,35 +449,42 @@ namespace PT_D2_GB_N_Lozovyy_Matysiak_Zwolak
             
             Debug.WriteLine($"Usuwanie: {employee.Name}, ID: {employee.Id}");
             
-            if (EmployeeTreeView.ItemsSource is ObservableCollection<Employee> rootEmployees)
+            if (Employees.Contains(employee))
             {
-                foreach (var root in rootEmployees.ToList()) 
-                {
-                    if (root.Id == employee.Id)
-                    {
-                        rootEmployees.Remove(root);
-                        Debug.WriteLine($"Usunięto pracownika: {employee.Name}, {employee.Id} ");
-                        break;
-                    }
+                Employees.Remove(employee);
+                Debug.WriteLine($"Usunięto pracownika: {employee.Name}, {employee.Id} ");
+                FlatEmployees = new ObservableCollection<Employee>(Flatten(Employees));
+                _flatEmployeesView = CollectionViewSource.GetDefaultView(FlatEmployees);
+                EmployeeDataGrid.ItemsSource = _flatEmployeesView;
 
-                    if (EmployeeGenerator.RemoveEmployeeById(root, employee.Id))
-                    {
-                        break;
-                    }
+                return;
+            }
+
+            foreach (var root in Employees)
+            {
+                if (EmployeeGenerator.RemoveEmployeeById(root, employee.Id))
+                {
+                    Debug.WriteLine($"Usunięto podwładnego: {employee.Name}, {employee.Id}");
+                    break;
                 }
             }
+            
+            FlatEmployees = new ObservableCollection<Employee>(Flatten(Employees));
+            _flatEmployeesView = CollectionViewSource.GetDefaultView(FlatEmployees);
+            EmployeeDataGrid.ItemsSource = _flatEmployeesView;
+
         }
 
         private void GenerateXhtmlClick(object sender, RoutedEventArgs e)
         {
-            if (!_employeeList.Any())
+            if (!Employees.Any())
             {
                 MessageBox.Show("Najpierw wygeneruj dane!");
                 return;
             }
 
             string path = "employees.xhtml"; ;
-            _dataService.GenerateXhtmlTable(_flattenList, path);
+            _dataService.GenerateXhtmlTable(FlatEmployees.ToList(), path);
             
             try
             {
@@ -320,8 +494,17 @@ namespace PT_D2_GB_N_Lozovyy_Matysiak_Zwolak
             {
                 MessageBox.Show($"Nie udało się otworzyć pliku XHTML: {ex.Message}");
             }
+            
+            FlatEmployees = new ObservableCollection<Employee>(Flatten(Employees));
+            EmployeeDataGrid.ItemsSource = FlatEmployees;
         }
 
+        private void VersionClick(object sender, RoutedEventArgs e)
+        {
+            VersionWindow versionWindow = new VersionWindow();
+            versionWindow.Show(); 
+        }
+        
         private void ExitClick(object sender, RoutedEventArgs e)
         {
             Close();
