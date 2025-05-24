@@ -13,6 +13,7 @@
                 <MenuItem Name="GenerateData" Header="Generate Data" Click="GenerateDataClick"/>
                 <MenuItem Name="Version" Header="Version" Click="VersionClick"/>
                 <MenuItem Name="GenerateXhtml" Header="Generate XHTML Table" Click="GenerateXhtmlClick"/>
+                <MenuItem Name="Multithreading" Header="Multithreading" Click="MultithreadingClick"/>
                 <MenuItem Name="Exit" Header="Exit" Click="ExitClick"/>
             </MenuItem>
         </Menu>
