@@ -37,9 +37,7 @@ namespace PT_D2_GB_N_Lozovyy_Matysiak_Zwolak
             int subordinates = 100;
             int depth = 3;
             var ceo = EmployeeGenerator.GenerateCeoEmployee(subordinates, depth);
-            var runner = new MonteCarloTaskRunner();
             var stopwatch = Stopwatch.StartNew();
-
             
             var progress = new Progress<int>(value =>
             {
@@ -47,7 +45,20 @@ namespace PT_D2_GB_N_Lozovyy_Matysiak_Zwolak
                 ProgressLabel.Content = $"{value}%";
             });
 
-            var result = await runner.RunAsync(ceo, threadCount, progress);
+            ResultMonteCarlo result;
+            string implementationType = ((ComboBoxItem)ImplementationComboBox.SelectedItem).Content.ToString();
+
+            if (implementationType == "Task Parallel")
+            {
+                var runner = new MonteCarloTaskRunner();
+                result = await runner.RunAsync(ceo, threadCount, progress);
+            }
+            else
+            {
+                var runner = new MonteCarloAsyncRunner();
+                result = await runner.RunAsync(ceo, threadCount, progress);
+            }
+
             stopwatch.Stop();
 
             var displayList = result.GetResults()
@@ -59,7 +70,7 @@ namespace PT_D2_GB_N_Lozovyy_Matysiak_Zwolak
                 .ToList();
 
             ResultsListView.ItemsSource = displayList;
-            TimeLabel.Content = $"Czas obliczeń: {stopwatch.Elapsed.TotalSeconds:F2} s";
+            TimeLabel.Content = $"Czas obliczeń ({implementationType}): {stopwatch.Elapsed.TotalSeconds:F2} s";
 
            
             ProgressBar.Value = 100;

@@ -34,5 +34,16 @@ namespace PT_D2_GB_N_Lozovyy_Matysiak_Zwolak.theards
         public bool IsEmpty => _queue.IsEmpty;
 
         public int Count => _queue.Count;
+
+        public List<Employee> GetAllEmployees()
+        {
+            var list = new List<Employee>();
+            while (!IsEmpty)
+            {
+                var emp = GetEmployee();
+                if (emp != null) list.Add(emp);
+            }
+            return list;
+        }
     }
 }
