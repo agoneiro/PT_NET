@@ -53,10 +53,20 @@ namespace PT_D2_GB_N_Lozovyy_Matysiak_Zwolak
                 var runner = new MonteCarloTaskRunner();
                 result = await runner.RunAsync(ceo, threadCount, progress);
             }
-            else
+            else if (implementationType == "Async-Await")
             {
                 var runner = new MonteCarloAsyncRunner();
                 result = await runner.RunAsync(ceo, threadCount, progress);
+            }
+            else if(implementationType == "Background Worker")
+            {
+                var runner = new MonteCarloBackgroundWorker();
+                result = await runner.RunAsync(ceo, threadCount, progress);
+            }
+            else
+            {
+                var runner = new MonteCarloDelegateRunner();
+                result = await runner.RunAsync(ceo,  threadCount, progress);
             }
 
             stopwatch.Stop();

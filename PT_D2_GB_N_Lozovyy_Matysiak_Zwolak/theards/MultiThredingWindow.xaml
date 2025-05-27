@@ -14,13 +14,18 @@
         <StackPanel Orientation="Horizontal" Margin="0 0 0 10">
             <Label Content="Liczba wątków:" VerticalAlignment="Center"/>
             <TextBox x:Name="ThreadCountTextBox" Width="50" Margin="5,0,15,0" Text="4"/>
+    
             <Label Content="Styl:" VerticalAlignment="Center"/>
             <ComboBox x:Name="ImplementationComboBox" Width="120" Margin="5,0,15,0" SelectedIndex="0">
                 <ComboBoxItem>Task Parallel</ComboBoxItem>
                 <ComboBoxItem>Async-Await</ComboBoxItem>
+                <ComboBoxItem>BackgroundWorker</ComboBoxItem>
+                <ComboBoxItem>Delegate</ComboBoxItem>
             </ComboBox>
+    
             <Button Content="Start" Click="StartCalculation_Click"/>
         </StackPanel>
+
 
         <ListView x:Name="ResultsListView" Grid.Row="1">
             <ListView.View>
