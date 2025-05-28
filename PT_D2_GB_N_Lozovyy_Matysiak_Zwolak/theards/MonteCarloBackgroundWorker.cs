@@ -11,16 +11,14 @@ namespace PT_D2_GB_N_Lozovyy_Matysiak_Zwolak.theards
         private const int YEARS = 20;
         private const int SIMULATIONS = 10000;
 
-        private BackgroundWorker _backgroundWorker;
-
         private Employee ceo;
         private int threadCount;
         private IProgress<int>? progress;
         private ResultMonteCarlo result;
-
-        public event Action<ResultMonteCarlo>? OnFinished;
+        
+        private BackgroundWorker _backgroundWorker;
         private TaskCompletionSource<ResultMonteCarlo>? _tcs;
-
+        public event Action<ResultMonteCarlo>? OnFinished;
 
         public MonteCarloBackgroundWorker()
         {
@@ -31,6 +29,9 @@ namespace PT_D2_GB_N_Lozovyy_Matysiak_Zwolak.theards
 
         public Task<ResultMonteCarlo> RunAsync(Employee ceo, int threadCount, IProgress<int>? progress = null)
         {
+            if (_backgroundWorker.IsBusy)
+                throw new InvalidOperationException("BackgroundWorker is busy");
+            
             this.ceo = ceo;
             this.threadCount = threadCount;
             this.progress = progress;
@@ -40,7 +41,6 @@ namespace PT_D2_GB_N_Lozovyy_Matysiak_Zwolak.theards
 
             return _tcs.Task;
         }
-
 
         private void DoWork(object? sender, DoWorkEventArgs e)
         {

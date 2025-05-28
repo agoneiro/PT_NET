@@ -27,14 +27,14 @@ namespace PT_D2_GB_N_Lozovyy_Matysiak_Zwolak.theards
 
             foreach (var batch in batches)
             {
-                var tasks = batch.Select(emp => 
-                    Task.Run(() => 
-                    {
-                        var predictor = new MonteCarloSalaryPrediction(null, result, YEARS, SIMULATIONS);
-                        predictor.CalculateForEmployee(emp);
-                        Interlocked.Increment(ref processed);
-                        progress?.Report(processed * 100 / total);
-                    }));
+                var tasks = batch.Select(async emp =>
+                {
+                    var predictor = new MonteCarloSalaryPrediction(null, result, YEARS, SIMULATIONS);
+                    await Task.Run(() => predictor.CalculateForEmployee(emp));
+                    Interlocked.Increment(ref processed);
+                    progress?.Report(processed * 100 / total);
+                });
+
 
                 await Task.WhenAll(tasks);
             }
