@@ -502,12 +502,16 @@ namespace PT_D2_GB_N_Lozovyy_Matysiak_Zwolak
         private void VersionClick(object sender, RoutedEventArgs e)
         {
             VersionWindow versionWindow = new VersionWindow();
-            versionWindow.Show(); 
+            versionWindow.Show();
         }
-        
+
         private void ExitClick(object sender, RoutedEventArgs e)
         {
             Close();
+        }
+        private void MultithreadingClick(object sender, RoutedEventArgs e){
+            MultiThredingWindow multiThredingWindow = new MultiThredingWindow();
+            multiThredingWindow.Show();
         }
     }
 }
